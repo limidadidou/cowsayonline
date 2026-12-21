@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador Cowsay Online</title>
+  <style>
+    body {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      font-family: "Courier New", Courier, monospace;
+      max-width: 720px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+    h1 {
+      color: #4ec9b0;
+      font-size: 1.4rem;
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    input[type="text"], select, button {
+      background: #2d2d2d;
+      color: #ffffff;
+      border: 1px solid #444;
+      padding: 8px 12px;
+      font-family: inherit;
+      font-size: 1rem;
+      border-radius: 4px;
+    }
+    input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+    }
+    button {
+      background: #0e639c;
+      border-color: #0e639c;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1177bb;
+    }
+    pre {
+      background: #0c0c0c;
+      color: #cccccc;
+      padding: 16px;
+      border-radius: 6px;
+      overflow-x: auto;
+      line-height: 1.3;
+      border: 1px solid #333;
+    }
+  </style>
+</head>
+<body>
+  <h1>$ cowsay online</h1>
+
+  <div class="controls">
+    <input id="mensagem" type="text" value="Olá do Linux!" placeholder="Escreve a mensagem..." />
+    <select id="olhos" title="Estilo dos olhos">
+      <option value="oo">Normal (oo)</option>
+      <option value="==">Borg (-b)</option>
+      <option value="xx">Morta (-d)</option>
+      <option value="$$">Gananciosa (-g)</option>
+      <option value="@@">Paranoica (-p)</option>
+      <option value="--">Cansada (-t)</option>
+    </select>
+    <button id="copiar" type="button">Copiar</button>
+  </div>
+
+  <pre id="saida"></pre>
+
+  <script>
+    const input = document.getElementById("mensagem");
+    const olhosSelect = document.getElementById("olhos");
+    const saida = document.getElementById("saida");
+    const btnCopiar = document.getElementById("copiar");
+
+    function formatarBalao(texto, maxWidth = 40) {
+      const limpo = texto.trim() || " ";
+      const palavras = limpo.split(/\s+/);
+      const linhas = [];
+      let atual = "";
+
+      for (const palavra of palavras) {
+        if ((atual + " " + palavra).trim().length <= maxWidth) {
+          atual = (atual + " " + palavra).trim();
+        } else {
+          if (atual) linhas.push(atual);
+          atual = palavra;
+        }
+      }
+      if (atual) linhas.push(atual);
+
+      const largura = Math.max(...linhas.map(l => l.length));
+      const topo = " " + "_".repeat(largura + 2);
+      const base = " " + "-".repeat(largura + 2);
+
+      if (linhas.length === 1) {
+        return `${topo}\n< ${linhas[0].padEnd(largura)} >\n${base}`;
+      }
+
+      const corpo = linhas.map((l, i) => {
+        const padded = l.padEnd(largura);
+        if (i === 0) return `/ ${padded} \\`;
+        if (i === linhas.length - 1) return `\\ ${padded} /`;
+        return `| ${padded} |`;
+      }).join("\n");
+
+      return `${topo}\n${corpo}\n${base}`;
+    }
+
+    function atualizar() {
+      const olhos = olhosSelect.value;
+      const lingua = olhos === "xx" ? "U " : "  ";
+      const balao = formatarBalao(input.value);
+      const vaca =
+`        \\   ^__^
+         \\  (${olhos})\\_______
+            (__)\\       )\\/\\
+             ${lingua} ||----w |
+                ||     ||`;
+      saida.textContent = `${balao}\n${vaca}`;
+    }
+
+    input.addEventListener("input", atualizar);
+    olhosSelect.addEventListener("change", atualizar);
+
+    btnCopiar.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(saida.textContent);
+      btnCopiar.textContent = "Copiado!";
+      setTimeout(() => (btnCopiar.textContent = "Copiar"), 1200);
+    });
+
+    atualizar();
+  </script>
+</body>
+</html>
